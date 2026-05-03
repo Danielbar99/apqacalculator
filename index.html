@@ -1,0 +1,796 @@
+
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+.app{padding:1rem 0;font-family:var(--font-sans)}
+.header{display:flex;align-items:center;gap:12px;margin-bottom:1.5rem;padding-bottom:1rem;border-bottom:0.5px solid var(--color-border-tertiary)}
+.logo{width:36px;height:36px;background:var(--color-background-info);border-radius:8px;display:flex;align-items:center;justify-content:center;font-size:18px}
+.header h1{font-size:17px;font-weight:500;color:var(--color-text-primary)}
+.header p{font-size:11px;color:var(--color-text-secondary)}
+.phases{display:flex;gap:4px;margin-bottom:1.5rem;flex-wrap:wrap}
+.phase-btn{flex:none;padding:5px 10px;font-size:11px;border:0.5px solid var(--color-border-tertiary);border-radius:6px;background:var(--color-background-secondary);color:var(--color-text-secondary);cursor:pointer;transition:all .15s}
+.phase-btn.active{background:var(--color-background-primary);border-color:var(--color-border-primary);color:var(--color-text-primary);font-weight:500}
+.phase-btn.done{background:var(--color-background-success);border-color:var(--color-border-success);color:var(--color-text-success)}
+.section{background:var(--color-background-primary);border:0.5px solid var(--color-border-tertiary);border-radius:var(--border-radius-lg);padding:1.25rem;margin-bottom:1rem}
+.section h2{font-size:14px;font-weight:500;margin-bottom:3px;color:var(--color-text-primary)}
+.section .desc{font-size:11px;color:var(--color-text-secondary);margin-bottom:1rem}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.grid3{display:grid;grid-template-columns:1fr 1fr 1fr;gap:10px}
+.field label{font-size:11px;color:var(--color-text-secondary);display:block;margin-bottom:3px}
+input,select,textarea{width:100%;font-size:12px;border:0.5px solid var(--color-border-tertiary);border-radius:6px;padding:6px 9px;background:var(--color-background-secondary);color:var(--color-text-primary);font-family:var(--font-sans)}
+textarea{resize:vertical;min-height:60px}
+.btn{padding:7px 14px;border:0.5px solid var(--color-border-secondary);border-radius:6px;background:transparent;color:var(--color-text-primary);font-size:12px;cursor:pointer;font-family:var(--font-sans);transition:all .15s}
+.btn:hover{background:var(--color-background-secondary)}
+.btn.primary{background:var(--color-text-primary);color:var(--color-background-primary);border-color:var(--color-text-primary)}
+.btn.primary:hover{opacity:.85}
+.btn-row{display:flex;gap:8px;margin-top:1rem;justify-content:flex-end}
+.hidden{display:none}
+.badge{display:inline-block;padding:2px 7px;border-radius:4px;font-size:10px;font-weight:500}
+.badge.info{background:var(--color-background-info);color:var(--color-text-info)}
+.badge.danger{background:var(--color-background-danger);color:var(--color-text-danger)}
+.badge.warn{background:var(--color-background-warning);color:var(--color-text-warning)}
+.badge.suc{background:var(--color-background-success);color:var(--color-text-success)}
+.mc{background:var(--color-background-secondary);border-radius:8px;padding:.75rem}
+.mc .lbl{font-size:10px;color:var(--color-text-secondary);margin-bottom:3px}
+.mc .val{font-size:20px;font-weight:500;color:var(--color-text-primary)}
+.mc .sub{font-size:10px;color:var(--color-text-secondary)}
+.pb{height:5px;background:var(--color-background-tertiary);border-radius:3px;overflow:hidden;margin-top:4px}
+.pbf{height:100%;background:var(--color-text-info);transition:width .4s}
+table{width:100%;border-collapse:collapse;font-size:11px}
+th{text-align:left;padding:6px 8px;background:var(--color-background-secondary);color:var(--color-text-secondary);font-weight:500;border-bottom:0.5px solid var(--color-border-tertiary);font-size:10px}
+td{padding:5px 8px;border-bottom:0.5px solid var(--color-border-tertiary);color:var(--color-text-primary);vertical-align:top}
+tr:last-child td{border-bottom:none}
+.rpn-chip{display:inline-block;padding:1px 6px;border-radius:4px;font-weight:600;font-size:11px}
+.rpn-chip.h{background:var(--color-background-danger);color:var(--color-text-danger)}
+.rpn-chip.m{background:var(--color-background-warning);color:var(--color-text-warning)}
+.rpn-chip.l{background:var(--color-background-success);color:var(--color-text-success)}
+.proc-step{display:flex;gap:10px;align-items:flex-start;padding:8px;border:0.5px solid var(--color-border-tertiary);border-radius:8px;margin-bottom:6px}
+.proc-num{min-width:26px;width:26px;height:26px;border-radius:50%;background:var(--color-background-info);color:var(--color-text-info);display:flex;align-items:center;justify-content:center;font-size:11px;font-weight:500}
+.proc-body strong{font-size:12px;font-weight:500;display:block}
+.proc-body span{font-size:11px;color:var(--color-text-secondary)}
+.arrow-c{text-align:center;color:var(--color-text-secondary);font-size:14px;margin:-2px 0}
+.chk-item{display:flex;align-items:center;gap:8px;padding:6px 0;border-bottom:0.5px solid var(--color-border-tertiary);font-size:12px}
+.chk-item:last-child{border-bottom:none}
+input[type=checkbox]{width:15px;height:15px;min-width:15px;accent-color:var(--color-text-info)}
+.warn-box{background:var(--color-background-warning);border:0.5px solid var(--color-border-warning);border-radius:8px;padding:.75rem;font-size:12px;color:var(--color-text-warning);margin-bottom:.75rem}
+.suc-box{background:var(--color-background-success);border:0.5px solid var(--color-border-success);border-radius:8px;padding:.75rem;font-size:12px;color:var(--color-text-success);margin-bottom:.75rem}
+.tag-row{display:flex;flex-wrap:wrap;gap:6px;margin-top:.5rem}
+.info-box{background:var(--color-background-info);border:0.5px solid var(--color-border-info);border-radius:8px;padding:.75rem;font-size:12px;color:var(--color-text-info);margin-bottom:.75rem}
+</style>
+
+<div class="app">
+<div class="header">
+  <div class="logo">🪑</div>
+  <div>
+    <h1>APQP Muebles — Planeador de Calidad</h1>
+    <p>Planeación Avanzada de la Calidad del Producto para construcción de muebles</p>
+  </div>
+  <button class="btn" style="margin-left:auto" onclick="exportTxt()">Exportar reporte</button>
+</div>
+
+<div class="phases">
+  <button class="phase-btn active" onclick="goPhase(0)">① Voz del Cliente</button>
+  <button class="phase-btn" onclick="goPhase(1)">② Diseño y BOM</button>
+  <button class="phase-btn" onclick="goPhase(2)">③ DFMEA</button>
+  <button class="phase-btn" onclick="goPhase(3)">④ Flujo de Proceso</button>
+  <button class="phase-btn" onclick="goPhase(4)">⑤ Plan de Control</button>
+  <button class="phase-btn" onclick="goPhase(5)">⑥ Resumen / Go-No Go</button>
+</div>
+
+<!-- ① VOZ DEL CLIENTE -->
+<div id="p0">
+  <div style="display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin-bottom:1rem">
+    <div class="mc"><div class="lbl">Proyecto</div><div class="val" id="m-name" style="font-size:12px;padding-top:4px">—</div></div>
+    <div class="mc"><div class="lbl">Requisitos</div><div class="val" id="m-reqs">0</div><div class="pb"><div class="pbf" id="pb-r" style="width:0%"></div></div></div>
+    <div class="mc"><div class="lbl">Riesgo</div><div class="val" id="m-risk" style="font-size:14px;padding-top:4px">—</div></div>
+    <div class="mc"><div class="lbl">Avance APQP</div><div class="val" id="m-prog">0%</div><div class="pb"><div class="pbf" id="pb-p" style="width:0%"></div></div></div>
+  </div>
+
+  <div class="section">
+    <h2>Datos generales del proyecto</h2>
+    <p class="desc">Describe el mueble, espacio y condiciones del proyecto.</p>
+    <div class="grid2">
+      <div class="field"><label>Nombre del proyecto</label><input id="p-name" placeholder="Ej: Vanity lavamanos baño principal" oninput="updateMetrics()"></div>
+      <div class="field"><label>Tipo de mueble</label>
+        <select id="p-type" onchange="autoReqs()">
+          <option value="">Selecciona...</option>
+          <option value="vanity">Vanity / Mueble de baño</option>
+          <option value="kitchen">Mueble de cocina</option>
+          <option value="closet">Closet / Ropero</option>
+          <option value="living">Mueble sala / TV</option>
+          <option value="office">Mueble de oficina</option>
+        </select>
+      </div>
+      <div class="field"><label>Fecha objetivo</label><input type="date" id="p-date"></div>
+      <div class="field"><label>Presupuesto (MXN)</label><input type="number" id="p-budget" placeholder="3500"></div>
+    </div>
+  </div>
+
+  <div class="section">
+    <h2>Medidas del espacio disponible (cm)</h2>
+    <p class="desc">Ingresa las medidas exactas del espacio donde irá el mueble.</p>
+    <div class="grid3">
+      <div class="field"><label>Ancho (cm)</label><input type="number" id="m-w" placeholder="90" oninput="calcDim()"></div>
+      <div class="field"><label>Alto (cm)</label><input type="number" id="m-h" placeholder="85" oninput="calcDim()"></div>
+      <div class="field"><label>Profundidad (cm)</label><input type="number" id="m-d" placeholder="50" oninput="calcDim()"></div>
+      <div class="field"><label>Altura lavamanos (cm)</label><input type="number" id="m-sh" placeholder="80"></div>
+      <div class="field"><label>Diámetro/hueco (cm)</label><input type="number" id="m-sd" placeholder="45"></div>
+      <div class="field"><label>Espacio tuberías (cm)</label><input type="number" id="m-sp" placeholder="15"></div>
+    </div>
+    <div id="dim-fb" style="margin-top:8px;font-size:11px;color:var(--color-text-secondary)"></div>
+  </div>
+
+  <div class="section">
+    <h2>Requisitos del cliente (Voz del Cliente)</h2>
+    <p class="desc">Registra todos los requisitos. El sistema detectará conflictos y clasificará riesgos.</p>
+    <div id="req-list"><p style="font-size:12px;color:var(--color-text-secondary)">Agrega requisitos o selecciona un tipo de mueble para cargar sugeridos.</p></div>
+    <div class="grid2" style="margin-top:.75rem">
+      <div class="field"><label>Requisito</label><input id="req-in" placeholder="Ej: Resistente a humedad" onkeydown="if(event.key==='Enter')addReq()"></div>
+      <div class="field"><label>Categoría</label>
+        <select id="req-cat">
+          <option value="func">Funcional</option>
+          <option value="dim">Dimensional</option>
+          <option value="mat">Material</option>
+          <option value="est">Estético</option>
+          <option value="seg">Seguridad</option>
+          <option value="mant">Mantenimiento</option>
+        </select>
+      </div>
+    </div>
+    <div class="btn-row" style="justify-content:flex-start">
+      <button class="btn" onclick="addReq()">+ Agregar</button>
+      <button class="btn primary" onclick="analyzeReqs()">Analizar conflictos y riesgos</button>
+    </div>
+    <div id="req-analysis" class="hidden" style="margin-top:.75rem"></div>
+  </div>
+  <div class="btn-row"><button class="btn primary" onclick="nextP(0)">Continuar → Diseño y BOM</button></div>
+</div>
+
+<!-- ② DISEÑO Y BOM -->
+<div id="p1" class="hidden">
+  <div class="section">
+    <h2>Especificaciones de diseño</h2>
+    <p class="desc">Define materiales, acabados y tolerancias.</p>
+    <div class="grid2">
+      <div class="field"><label>Material principal</label>
+        <select id="d-mat">
+          <option value="mdf">MDF</option>
+          <option value="mel">Melamina</option>
+          <option value="ply">Triplay / Plywood</option>
+          <option value="mad">Madera maciza</option>
+          <option value="pvc">PVC expanso</option>
+        </select>
+      </div>
+      <div class="field"><label>Espesor tablero (mm)</label>
+        <select id="d-thr">
+          <option value="15">15 mm</option>
+          <option value="18" selected>18 mm</option>
+          <option value="22">22 mm</option>
+          <option value="25">25 mm</option>
+        </select>
+      </div>
+      <div class="field"><label>Acabado superficial</label>
+        <select id="d-fin">
+          <option value="lac">Lacado</option>
+          <option value="mel">Melamina decorativa</option>
+          <option value="pin">Pintura vinílica</option>
+          <option value="cha">Chapa de madera</option>
+        </select>
+      </div>
+      <div class="field"><label>Herraje</label>
+        <select id="d-hrw">
+          <option value="sc">Soft-close (cierre suave)</option>
+          <option value="bas">Básico (correderas simples)</option>
+          <option value="push">Push-to-open</option>
+          <option value="no">Sin herraje</option>
+        </select>
+      </div>
+      <div class="field"><label>Tolerancia dimensional (mm)</label><input type="number" id="d-tol" value="1.5" step="0.5"></div>
+      <div class="field"><label>Resistencia a humedad</label>
+        <select id="d-hum">
+          <option value="alta">Alta — tablero hidrófugo</option>
+          <option value="media">Media — sellado superficial</option>
+          <option value="baja">Baja — solo interiores secos</option>
+        </select>
+      </div>
+    </div>
+  </div>
+
+  <div class="section">
+    <h2>Lista de materiales (BOM)</h2>
+    <p class="desc">Calculada automáticamente con las medidas ingresadas.</p>
+    <button class="btn primary" onclick="calcBOM()">Calcular BOM</button>
+    <div id="bom-out" style="margin-top:.75rem"></div>
+  </div>
+
+  <div class="section">
+    <h2>Características críticas de calidad (CTQ)</h2>
+    <div id="ctq-out"><p class="desc">Se generan al calcular el BOM.</p></div>
+  </div>
+  <div class="btn-row">
+    <button class="btn" onclick="goPhase(0)">← Atrás</button>
+    <button class="btn primary" onclick="nextP(1)">Continuar → DFMEA</button>
+  </div>
+</div>
+
+<!-- ③ DFMEA -->
+<div id="p2" class="hidden">
+  <div class="section">
+    <h2>Análisis de Modos y Efectos de Falla en Diseño (DFMEA)</h2>
+    <p class="desc">Identifica fallas potenciales del diseño. RPN = Severidad × Ocurrencia × Detección. RPN ≥ 100 requiere acción inmediata.</p>
+    <button class="btn primary" onclick="genFMEA()">Generar DFMEA</button>
+    <div id="fmea-out" style="margin-top:.75rem"></div>
+  </div>
+  <div id="risk-cards" class="hidden" style="display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-top:.5rem">
+    <div class="mc"><div class="lbl">Alto riesgo (RPN ≥ 100)</div><div class="val" id="r-h" style="color:var(--color-text-danger)">—</div></div>
+    <div class="mc"><div class="lbl">Riesgo medio (50–99)</div><div class="val" id="r-m" style="color:var(--color-text-warning)">—</div></div>
+    <div class="mc"><div class="lbl">Riesgo bajo (< 50)</div><div class="val" id="r-l" style="color:var(--color-text-success)">—</div></div>
+  </div>
+  <div class="btn-row">
+    <button class="btn" onclick="goPhase(1)">← Atrás</button>
+    <button class="btn primary" onclick="nextP(2)">Continuar → Flujo de Proceso</button>
+  </div>
+</div>
+
+<!-- ④ FLUJO DE PROCESO -->
+<div id="p3" class="hidden">
+  <div class="section">
+    <h2>Diagrama de flujo del proceso de construcción</h2>
+    <p class="desc">Secuencia de operaciones desde la materia prima hasta la instalación, con puntos de control en cada etapa.</p>
+    <button class="btn primary" onclick="genProcess()">Generar diagrama de proceso</button>
+    <div id="proc-out" style="margin-top:.75rem"></div>
+  </div>
+  <div id="tools-sec" class="hidden">
+    <div class="section">
+      <h2>Herramientas y equipo requerido</h2>
+      <div id="tools-out"></div>
+    </div>
+  </div>
+  <div class="btn-row">
+    <button class="btn" onclick="goPhase(2)">← Atrás</button>
+    <button class="btn primary" onclick="nextP(3)">Continuar → Plan de Control</button>
+  </div>
+</div>
+
+<!-- ⑤ PLAN DE CONTROL -->
+<div id="p4" class="hidden">
+  <div class="section">
+    <h2>Plan de control por etapa</h2>
+    <p class="desc">Define qué verificar, cómo, cuándo y cuál es el criterio de aceptación en cada operación del proceso.</p>
+    <button class="btn primary" onclick="genCtrl()">Generar plan de control</button>
+    <div id="ctrl-out" style="margin-top:.75rem"></div>
+  </div>
+  <div id="chk-sec" class="hidden">
+    <div class="section">
+      <h2>Lista de verificación final (preentrega)</h2>
+      <div id="chk-out"></div>
+    </div>
+  </div>
+  <div class="btn-row">
+    <button class="btn" onclick="goPhase(3)">← Atrás</button>
+    <button class="btn primary" onclick="nextP(4)">Ver Resumen Final</button>
+  </div>
+</div>
+
+<!-- ⑥ RESUMEN -->
+<div id="p5" class="hidden">
+  <div class="section">
+    <h2>Resumen ejecutivo APQP</h2>
+    <div id="sum-out"></div>
+  </div>
+  <div class="section">
+    <h2>Dictamen final</h2>
+    <div id="gonogo-out"></div>
+  </div>
+</div>
+</div>
+
+<script>
+const S = {
+  reqs:[],
+  fmea:[],
+  process:[],
+  phase:0,
+  prog:0
+};
+
+const CAT_LABELS = {func:'Funcional',dim:'Dimensional',mat:'Material',est:'Estético',seg:'Seguridad',mant:'Mantenimiento'};
+const CAT_COLORS = {func:'info',dim:'info',mat:'suc',est:'suc',seg:'danger',mant:'suc'};
+
+function goPhase(n){
+  for(let i=0;i<6;i++) document.getElementById('p'+i).classList.add('hidden');
+  document.getElementById('p'+n).classList.remove('hidden');
+  document.querySelectorAll('.phase-btn').forEach((b,i)=>{ b.classList.remove('active'); if(i===n)b.classList.add('active'); });
+  S.phase=n;
+}
+
+function nextP(n){
+  document.querySelectorAll('.phase-btn')[n].classList.add('done');
+  S.prog = Math.round(((n+1)/6)*100);
+  document.getElementById('m-prog').textContent = S.prog+'%';
+  document.getElementById('pb-p').style.width = S.prog+'%';
+  goPhase(n+1);
+  if(n+1===5) buildSummary();
+}
+
+function updateMetrics(){
+  const v = document.getElementById('p-name').value;
+  document.getElementById('m-name').textContent = v||'—';
+}
+
+function calcDim(){
+  const w=+v('m-w'), h=+v('m-h'), d=+v('m-d');
+  if(w&&h&&d){
+    document.getElementById('dim-fb').textContent =
+      `Volumen interior ≈ ${((w*h*d)/1e6).toFixed(3)} m³  ·  Área tableros aprox. ${((2*(w*h)+2*(w*d)+2*(h*d))/1e4).toFixed(2)} m²  ·  Huella: ${w}×${d} cm`;
+  }
+}
+
+function v(id){ return document.getElementById(id)?.value||''; }
+
+// ── REQUISITOS ──────────────────────────────────────────────
+const DEFAULT_REQS = {
+  vanity:[
+    {txt:'Resistente a humedad y salpicaduras constantes',cat:'seg'},
+    {txt:'Espacio interno accesible para sifón y tuberías',cat:'func'},
+    {txt:'Cajón o puerta para almacenamiento de artículos',cat:'func'},
+    {txt:'Superficie lavable y fácil de limpiar',cat:'mant'},
+    {txt:'Anclaje sólido a pared o piso para seguridad',cat:'seg'},
+    {txt:'Acabado sin porosidades visibles',cat:'est'},
+  ],
+  kitchen:[
+    {txt:'Resistente a humedad y vapores de cocina',cat:'seg'},
+    {txt:'Soportar peso de utensilios y electrodomésticos',cat:'func'},
+    {txt:'Fácil de limpiar — sin ranuras acumuladoras de grasa',cat:'mant'},
+    {txt:'Puertas y cajones alineados y a nivel',cat:'dim'},
+  ],
+  closet:[
+    {txt:'Soportar carga de ropa y accesorios (min 20 kg/entrepaño)',cat:'func'},
+    {txt:'Entrepaños nivelados y a escuadra',cat:'dim'},
+    {txt:'Puertas corredizas sin descarrilamiento',cat:'func'},
+    {txt:'Acabado uniforme sin manchas ni burbujas',cat:'est'},
+  ],
+  living:[
+    {txt:'Soportar peso del TV y equipo de entretenimiento',cat:'func'},
+    {txt:'Gestión de cables oculta',cat:'func'},
+    {txt:'Nivel y a plomo contra la pared',cat:'dim'},
+    {txt:'Acabado acabado resistente a rayones',cat:'mant'},
+  ],
+  office:[
+    {txt:'Superficie de trabajo resistente a golpes y arañazos',cat:'mant'},
+    {txt:'Cajones con cierre suave y sin atascamiento',cat:'func'},
+    {txt:'Espacio para gestión de cables',cat:'func'},
+    {txt:'Estructura que soporta monitor y equipo (min 15 kg)',cat:'seg'},
+  ]
+};
+
+function autoReqs(){
+  const t = v('p-type');
+  if(t && DEFAULT_REQS[t] && S.reqs.length===0){
+    S.reqs = [...DEFAULT_REQS[t]];
+    renderReqs();
+  }
+}
+
+function addReq(){
+  const txt = document.getElementById('req-in').value.trim();
+  const cat = v('req-cat');
+  if(!txt) return;
+  S.reqs.push({txt,cat});
+  renderReqs();
+  document.getElementById('req-in').value='';
+}
+
+function renderReqs(){
+  const el = document.getElementById('req-list');
+  if(!S.reqs.length){
+    el.innerHTML='<p style="font-size:12px;color:var(--color-text-secondary)">Sin requisitos aún. Selecciona un tipo de mueble para cargar sugeridos.</p>';
+  } else {
+    el.innerHTML = S.reqs.map((r,i)=>`
+      <div style="display:flex;align-items:center;gap:8px;padding:5px 0;border-bottom:0.5px solid var(--color-border-tertiary)">
+        <span class="badge ${CAT_COLORS[r.cat]}">${CAT_LABELS[r.cat]}</span>
+        <span style="flex:1;font-size:12px">${r.txt}</span>
+        <button class="btn" style="padding:1px 7px;font-size:11px" onclick="delReq(${i})">✕</button>
+      </div>`).join('');
+  }
+  document.getElementById('m-reqs').textContent = S.reqs.length;
+  document.getElementById('pb-r').style.width = Math.min(S.reqs.length*12,100)+'%';
+}
+
+function delReq(i){ S.reqs.splice(i,1); renderReqs(); }
+
+function analyzeReqs(){
+  if(!S.reqs.length){ alert('Agrega requisitos primero.'); return; }
+  const cats = S.reqs.map(r=>r.cat);
+  const hasSeg = cats.includes('seg');
+  const hasDim = cats.includes('dim');
+  const hasMat = cats.includes('mat');
+  const hasMant = cats.includes('mant');
+  const tipo = v('p-type');
+  const hum = v('d-hum')||'';
+  const moisture = tipo==='vanity'||tipo==='kitchen';
+
+  const warnings=[], missing=[], ok=[];
+  if(moisture && !S.reqs.some(r=>r.txt.toLowerCase().includes('hum')))
+    warnings.push('⚠ Zona húmeda: falta requisito explícito de resistencia a humedad.');
+  if(!hasSeg) missing.push('Requisito de seguridad (anclaje, cargas, estabilidad)');
+  if(!hasDim) missing.push('Requisito dimensional (tolerancias, nivel, escuadra)');
+  if(!hasMant) missing.push('Requisito de mantenimiento (limpieza, durabilidad)');
+  if(S.reqs.length<4) missing.push('Se recomiendan al menos 4–6 requisitos para un análisis robusto');
+
+  const highRisk = S.reqs.filter(r=>r.cat==='seg').length;
+  const risk = highRisk>=2?'Alto':S.reqs.length<4?'Medio':'Bajo';
+  document.getElementById('m-risk').textContent = risk;
+  document.getElementById('m-risk').style.color = risk==='Alto'?'var(--color-text-danger)':risk==='Medio'?'var(--color-text-warning)':'var(--color-text-success)';
+
+  const el = document.getElementById('req-analysis');
+  el.classList.remove('hidden');
+  el.innerHTML = `
+    ${warnings.map(w=>`<div class="warn-box">${w}</div>`).join('')}
+    ${missing.length?`<div class="warn-box">Requisitos faltantes sugeridos:<ul style="margin:.4rem 0 0 1rem">${missing.map(m=>`<li>${m}</li>`).join('')}</ul></div>`:''}
+    ${!warnings.length&&!missing.length?`<div class="suc-box">✅ Conjunto de requisitos completo y sin conflictos detectados. Riesgo: ${risk}.</div>`:`<div class="info-box">Riesgo estimado: <strong>${risk}</strong>. Atiende las observaciones antes de continuar.</div>`}`;
+}
+
+// ── BOM ─────────────────────────────────────────────────────
+function calcBOM(){
+  const w=+v('m-w')||90, h=+v('m-h')||85, d=+v('m-d')||50;
+  const thr=+v('d-thr')||18;
+  const matK = v('d-mat')||'mdf';
+  const matN = {mdf:'MDF',mel:'Melamina',ply:'Triplay',mad:'Madera maciza',pvc:'PVC'}[matK];
+  const p2 = {mdf:185,mel:230,ply:270,mad:560,pvc:145}[matK];
+
+  const parts=[
+    {n:'Panel lateral izquierdo', qty:1, pw:d, ph:h},
+    {n:'Panel lateral derecho',   qty:1, pw:d, ph:h},
+    {n:'Panel trasero',           qty:1, pw:w,   ph:h},
+    {n:'Panel base (inferior)',   qty:1, pw:w-2*thr, ph:d},
+    {n:'Panel tapa (superior)',   qty:1, pw:w-2*thr, ph:d},
+    {n:'Frente / puerta',         qty:1, pw:w,   ph:h},
+    {n:'Fondo gabinete',          qty:1, pw:w-2*thr, ph:h},
+  ];
+
+  let totA=0, totC=0;
+  const rows = parts.map(p=>{
+    const a=parseFloat(((p.pw*p.ph)/10000).toFixed(3));
+    const c=Math.round(a*p.qty*p2);
+    totA+=a*p.qty; totC+=c;
+    return `<tr><td>${p.n}</td><td style="text-align:center">${p.qty}</td><td>${p.pw}×${p.ph} mm</td><td>${a.toFixed(3)}</td><td>$${c}</td></tr>`;
+  }).join('');
+
+  document.getElementById('bom-out').innerHTML=`
+    <div style="overflow-x:auto"><table>
+      <thead><tr><th>Pieza</th><th>Cant.</th><th>Medida (mm)</th><th>Área (m²)</th><th>Costo est.</th></tr></thead>
+      <tbody>${rows}
+      <tr style="font-weight:500;background:var(--color-background-secondary)">
+        <td colspan="3"><strong>Total ${matN} (+ 15% desperdicio)</strong></td>
+        <td>${(totA*1.15).toFixed(2)}</td><td><strong>$${Math.round(totC*1.15)}</strong></td>
+      </tr></tbody>
+    </table></div>`;
+
+  // CTQs
+  const tol = v('d-tol')||'1.5';
+  const ctqs=[
+    {c:'Escuadra de ensamble',e:`90° ± 0.5° en todas las uniones`,m:'Escuadra metálica + nivel'},
+    {c:'Tolerancia dimensional general',e:`± ${tol} mm en medidas nominales`,m:'Cinta métrica / calibrador'},
+    {c:'Nivelación del mueble instalado',e:`± 1 mm en plomada y nivel`,m:'Nivel de burbuja / láser'},
+    {c:'Resistencia de fijación a pared',e:`Soportar ≥ ${Math.round(w*h*0.005)} kg sin deflexión`,m:'Prueba de carga estática'},
+    {c:'Acabado superficial',e:`Sin burbujas, descascaramiento ni astillas visibles`,m:'Inspección visual 100%'},
+    {c:'Funcionalidad de herraje',e:`Apertura/cierre suave sin atascamiento en 50 ciclos`,m:'Prueba funcional ciclos'},
+  ];
+  document.getElementById('ctq-out').innerHTML=`
+    <div style="overflow-x:auto"><table>
+      <thead><tr><th>#</th><th>Característica CTQ</th><th>Especificación</th><th>Método de verificación</th></tr></thead>
+      <tbody>${ctqs.map((c,i)=>`<tr><td>${i+1}</td><td><span class="badge info">CTQ</span> ${c.c}</td><td>${c.e}</td><td>${c.m}</td></tr>`).join('')}</tbody>
+    </table></div>`;
+}
+
+// ── DFMEA ────────────────────────────────────────────────────
+function genFMEA(){
+  const tipo = v('p-type')||'vanity';
+  const mat  = v('d-mat')||'mdf';
+  const hum  = v('d-hum')||'alta';
+  const hrw  = v('d-hrw')||'sc';
+  const w=+v('m-w')||90, h=+v('m-h')||85, d=+v('m-d')||50;
+  const tall = h>100;
+  const wide = w>120;
+
+  // S, O, D parametrizados según las condiciones del proyecto
+  const humS = hum==='baja'?8:hum==='media'?6:4;
+  const humO = (tipo==='vanity'||tipo==='kitchen') ? (hum==='baja'?7:hum==='media'?5:3) : 2;
+  const matV = mat==='mdf'?1:mat==='mel'?1:mat==='ply'?0:mat==='pvc'?-2:2;
+
+  const fmeas=[
+    {
+      componente:'Tablero de material',
+      falla:'Delaminación o hinchazón por humedad',
+      efecto:'Pérdida de integridad estructural y estética',
+      causa:'Material no hidrófugo en zona húmeda',
+      S: humS, O: humO, D:4,
+      accion:`Usar tablero hidrófugo o PVC; sellar todos los cantos con tapacanto ABS`,
+    },
+    {
+      componente:'Uniones y esquinas',
+      falla:'Abrimiento de juntas / fuera de escuadra',
+      efecto:'Mueble visualmente defectuoso; puertas no cierran',
+      causa:'Ensamble sin plantillas de escuadra; pegamento insuficiente',
+      S:6, O:5, D:5,
+      accion:'Usar escuadras de ensamble; aplicar pegamento PVA + tornillos confirmat',
+    },
+    {
+      componente:'Anclaje a pared',
+      falla:'Desprendimiento o vuelco del mueble',
+      efecto:'Daño material, riesgo de lesión grave',
+      causa:`Taquetes insuficientes; pared sin resistencia adecuada${tall?' — mueble alto es crítico':''}`,
+      S:9, O: tall?5:3, D:3,
+      accion:'Mínimo 4 puntos de anclaje; verificar material de pared; usar taquetes fisher',
+    },
+    {
+      componente:'Acabado superficial',
+      falla:'Burbujas, descascaramiento o manchas en acabado',
+      efecto:'Apariencia inaceptable; requiere retrabajos costosos',
+      causa:'Preparación insuficiente de superficie; pintura incompatible con material',
+      S:6, O:4, D:4,
+      accion:'Lijar con P180 → P220 → P320; usar sellador adecuado para '+mat.toUpperCase(),
+    },
+    {
+      componente:'Herraje (bisagras/correderas)',
+      falla:'Atascamiento, ruido o desalineación en puertas/cajones',
+      efecto:'Funcionalidad reducida; insatisfacción del usuario',
+      causa:'Herraje de baja calidad; ajuste incorrecto en instalación',
+      S:5, O: hrw==='bas'?5:3, D:3,
+      accion:'Usar herraje con certificación; ajustar con excéntrica; probar 50 ciclos',
+    },
+    {
+      componente:'Tablero tapa/cubierta',
+      falla:'Deflexión excesiva bajo carga',
+      efecto:'Deformación visible; falla estructural',
+      causa:`Espesor insuficiente en vano amplio${wide?' — ancho >120 cm requiere refuerzo':''} `,
+      S:7, O: wide?5:2, D:4,
+      accion: wide?'Agregar refuerzo central o aumentar espesor a 22-25 mm':'Verificar espesor mínimo 18 mm en vanos ≤ 90 cm',
+    },
+    {
+      componente:'Acceso a tuberías/sifón',
+      falla:'Interferencia entre mueble y tuberías existentes',
+      efecto:'Mueble no instala correctamente; requiere rediseño',
+      causa:'Medición insuficiente de posición de tuberías y sifón',
+      S:7, O:4, D:3,
+      accion:'Medir y marcar posición exacta de tuberías antes de cortar tablero trasero',
+    },
+    {
+      componente:'Tapacanto y bordes',
+      falla:'Despegado o falta de tapacanto en cantos expuestos',
+      efecto:'Humedad penetra al núcleo del tablero; aspecto inacabado',
+      causa:'Tapacanto no aplicado en todos los cantos; adhesivo inadecuado',
+      S: humS-1, O:5, D:4,
+      accion:'Cubrir 100% de cantos expuestos; usar tapacanto PVC con adhesivo de contacto + plancha',
+    },
+  ];
+
+  S.fmea = fmeas;
+  let hi=0,me=0,lo=0;
+  const rows = fmeas.map((f,i)=>{
+    const rpn=f.S*f.O*f.D;
+    const cls=rpn>=100?'h':rpn>=50?'m':'l';
+    if(rpn>=100)hi++;else if(rpn>=50)me++;else lo++;
+    return `<tr>
+      <td>${f.componente}</td>
+      <td>${f.falla}</td>
+      <td>${f.efecto}</td>
+      <td>${f.causa}</td>
+      <td style="text-align:center">${f.S}</td>
+      <td style="text-align:center">${f.O}</td>
+      <td style="text-align:center">${f.D}</td>
+      <td style="text-align:center"><span class="rpn-chip ${cls}">${rpn}</span></td>
+      <td style="font-size:10px">${f.accion}</td>
+    </tr>`;
+  }).join('');
+
+  document.getElementById('fmea-out').innerHTML=`
+    <div style="overflow-x:auto"><table>
+      <thead><tr><th>Componente</th><th>Modo de falla</th><th>Efecto</th><th>Causa raíz</th><th>S</th><th>O</th><th>D</th><th>RPN</th><th>Acción preventiva</th></tr></thead>
+      <tbody>${rows}</tbody>
+    </table></div>
+    <p style="font-size:10px;color:var(--color-text-secondary);margin-top:6px">S=Severidad · O=Ocurrencia · D=Detección (escala 1-10) · RPN = S×O×D</p>`;
+
+  document.getElementById('r-h').textContent=hi;
+  document.getElementById('r-m').textContent=me;
+  document.getElementById('r-l').textContent=lo;
+  document.getElementById('risk-cards').classList.remove('hidden');
+  document.getElementById('risk-cards').style.display='grid';
+}
+
+// ── PROCESO ──────────────────────────────────────────────────
+function genProcess(){
+  const tipo = v('p-type')||'vanity';
+  const mat  = v('d-mat')||'mdf';
+  const hrw  = v('d-hrw')||'sc';
+  const w=v('m-w')||'90', h=v('m-h')||'85', d=v('m-d')||'50';
+  const matN = {mdf:'MDF',mel:'Melamina',ply:'Triplay',mad:'Madera maciza',pvc:'PVC'}[mat]||'MDF';
+
+  const steps=[
+    {
+      op:'Revisión y validación de medidas',
+      desc:`Verificar medidas del espacio: ${w}×${h}×${d} cm. Confirmar posición de tuberías, toma de corriente y puntos de anclaje. Marcar y fotografiar.`,
+      ctrl:'Medidas confirmadas con cinta métrica ± 1 mm. Posición tuberías documentada.',
+      t:'30–60 min'
+    },
+    {
+      op:'Planeación de cortes (despiece)',
+      desc:`Elaborar plano de despiece en papel o software. Optimizar el aprovechamiento del tablero de ${matN} para minimizar desperdicio.`,
+      ctrl:'Suma de áreas de piezas ≤ área de tablero disponible × 0.85.',
+      t:'30 min'
+    },
+    {
+      op:'Marcado y corte de tableros',
+      desc:`Marcar todas las piezas con lápiz y escuadra. Cortar con sierra circular o caladora con guía. Primer corte: paneles laterales y trasero.`,
+      ctrl:`Verificar cada pieza cortada: tolerancia ± ${v('d-tol')||1.5} mm. Cortes rectos sin astillas.`,
+      t:'1–2 h'
+    },
+    {
+      op:'Aplicación de tapacanto',
+      desc:`Cubrir todos los cantos expuestos de las piezas con tapacanto PVC o ABS del color del tablero. Usar plancha y rodillo para adherir.`,
+      ctrl:'Tapacanto sin burbujas, separaciones ni bordes levantados. Inspeccion 100% de cantos.',
+      t:'1 h'
+    },
+    {
+      op:'Ensamble del cuerpo (carcasa)',
+      desc:`Ensamblar paneles laterales + base + tapa con pegamento PVA y tornillos confirmat. Verificar escuadra en cada unión.`,
+      ctrl:'Diagonal A = diagonal B (± 2 mm). Todas las uniones a 90° con escuadra metálica.',
+      t:'1–2 h'
+    },
+    {
+      op:'Instalación de herraje',
+      desc:`Instalar ${hrw==='sc'?'bisagras y correderas soft-close':hrw==='push'?'mecanismo push-to-open':hrw==='no'?'bisagras simples':'correderas y bisagras'}. Montar puertas y cajones.`,
+      ctrl:`Puerta/cajón abre y cierra sin atascamiento en 10 ciclos de prueba. Alineación ± 1 mm.`,
+      t:'1–1.5 h'
+    },
+    {
+      op:'Acabado superficial',
+      desc:`Lijar con P180 → P220 → P320. Aplicar sellador según material (${matN}). Aplicar acabado final (${v('d-fin')||'lacado'}) en 2 manos mínimo.`,
+      ctrl:'Sin burbujas, manchas, pelado o diferencias de color. Inspección visual en luz natural.',
+      t:'2–4 h (+ tiempos de secado)'
+    },
+    {
+      op:'Instalación y nivelación',
+      desc:`Colocar el mueble en su posición. Instalar anclajes a pared (mínimo 4 puntos). Conectar/dejar acceso a tuberías. Nivelar en ambos ejes.`,
+      ctrl:'Nivel en X e Y ± 1 mm. Anclajes con taquetes adecuados al tipo de pared. Puertas abren libremente.',
+      t:'1–2 h'
+    },
+    {
+      op:'Verificación final y entrega',
+      desc:`Realizar checklist completo de aceptación. Limpiar el mueble. Documentar con fotografías. Entregar con instrucciones de mantenimiento.`,
+      ctrl:'100% de ítems del checklist aprobados. Sin defectos visibles. Cliente acepta conforme.',
+      t:'30 min'
+    },
+  ];
+
+  S.process = steps;
+  const el = document.getElementById('proc-out');
+  el.innerHTML = steps.map((s,i)=>`
+    ${i>0?'<div class="arrow-c">↓</div>':''}
+    <div class="proc-step">
+      <div class="proc-num">${i+1}</div>
+      <div class="proc-body" style="flex:1">
+        <strong>${s.op}</strong>
+        <span>${s.desc}</span>
+        <div style="margin-top:4px;display:flex;gap:8px;flex-wrap:wrap">
+          <span class="badge info">Control: ${s.ctrl.substring(0,60)}${s.ctrl.length>60?'…':''}</span>
+          <span class="badge suc">⏱ ${s.t}</span>
+        </div>
+      </div>
+    </div>`).join('');
+
+  const tools=[
+    '📏 Cinta métrica y lápiz de carpintero',
+    '📐 Escuadra metálica (30 cm y 60 cm)',
+    '🔧 Sierra circular con guía de corte',
+    '🔩 Taladro / atornillador inalámbrico',
+    '🪚 Caladora (para cortes curvos o acceso tuberías)',
+    '🧲 Nivel de burbuja o láser',
+    '🪛 Juego de llaves Allen (para confirmat y herraje)',
+    '🔥 Plancha de tapacanto (o plancha doméstica)',
+    '🪣 Papel de lija P180, P220, P320',
+    '🖌 Brochas/rodillo para sellador y acabado',
+  ];
+  document.getElementById('tools-out').innerHTML = tools.map(t=>`
+    <div style="padding:5px 0;border-bottom:0.5px solid var(--color-border-tertiary);font-size:12px">${t}</div>`).join('');
+  document.getElementById('tools-sec').classList.remove('hidden');
+}
+
+// ── PLAN DE CONTROL ──────────────────────────────────────────
+function genCtrl(){
+  const tol = v('d-tol')||'1.5';
+  const w=v('m-w')||'90';
+
+  const ctrl=[
+    {etapa:'Recepción de material',caract:'Dimensiones tablero y espesor',metodo:'Cinta métrica / calibrador',frec:'100% (cada tablero)',criterio:`Espesor nominal ± 0.5 mm`},
+    {etapa:'Marcado y corte',caract:'Dimensiones de piezas cortadas',metodo:'Cinta métrica',frec:`100% cada pieza`,criterio:`± ${tol} mm de medida de diseño`},
+    {etapa:'Tapacanto',caract:'Adhesión y cobertura de cantos',metodo:'Inspección visual + uña',frec:'100% cantos expuestos',criterio:'Sin despegue ni vacíos en canto'},
+    {etapa:'Ensamble carcasa',caract:'Escuadra / ortogonalidad',metodo:'Medir ambas diagonales',frec:'1 vez por ensamble',criterio:'Diferencia entre diagonales ≤ 2 mm'},
+    {etapa:'Herraje',caract:'Funcionalidad apertura/cierre',metodo:'Prueba funcional cíclica',frec:'50 ciclos de prueba',criterio:'Sin atascamiento, ruido excesivo ni desalineación'},
+    {etapa:'Acabado superficial',caract:'Uniformidad del acabado',metodo:'Inspección visual en luz natural',frec:'100% superficie exterior',criterio:'Sin burbujas, manchas, pelado ni diferencia de color'},
+    {etapa:'Instalación',caract:'Nivel horizontal y vertical',metodo:'Nivel de burbuja o láser',frec:'Al instalar',criterio:'Desviación ≤ 1 mm por metro lineal'},
+    {etapa:'Verificación final',caract:'Funcionalidad global del mueble',metodo:'Checklist de aceptación',frec:'1 vez preentrega',criterio:'100% ítems aprobados sin excepción'},
+  ];
+
+  document.getElementById('ctrl-out').innerHTML=`
+    <div style="overflow-x:auto"><table>
+      <thead><tr><th>Etapa del proceso</th><th>Característica a controlar</th><th>Método de verificación</th><th>Frecuencia</th><th>Criterio de aceptación</th></tr></thead>
+      <tbody>${ctrl.map(c=>`<tr><td>${c.etapa}</td><td>${c.caract}</td><td>${c.metodo}</td><td>${c.frec}</td><td>${c.criterio}</td></tr>`).join('')}</tbody>
+    </table></div>`;
+
+  const checks=[
+    'Medidas exteriores del mueble verificadas con cinta métrica',
+    'Todas las uniones a 90° (escuadra verificada)',
+    'Diagonales iguales (diferencia ≤ 2 mm)',
+    'Todos los cantos con tapacanto aplicado y adherido',
+    'Superficies sin astillas, burbujas ni manchas',
+    'Puertas y cajones abren/cierran suavemente (50 ciclos)',
+    'Mueble nivelado en horizontal y vertical (nivel de burbuja)',
+    'Anclajes a pared: mínimo 4 puntos, taquetes correctos',
+    'Acceso a tuberías y sifón libre y sin interferencia',
+    'Limpieza completa del mueble y área de instalación',
+    'Fotografía de evidencia tomada y guardada',
+  ];
+  document.getElementById('chk-out').innerHTML = checks.map((c,i)=>`
+    <div class="chk-item">
+      <input type="checkbox" id="ck${i}" onchange="updateChkCount()">
+      <label for="ck${i}" style="cursor:pointer">${c}</label>
+    </div>`).join('');
+  document.getElementById('chk-sec').classList.remove('hidden');
+}
+
+function updateChkCount(){
+  const total = document.querySelectorAll('[id^=ck]').length;
+  const checked = document.querySelectorAll('[id^=ck]:checked').length;
+  if(checked===total && total>0){
+    alert('✅ Checklist completo. El mueble está listo para entrega.');
+  }
+}
+
+// ── RESUMEN ──────────────────────────────────────────────────
+function buildSummary(){
+  const name = v('p-name')||'Sin nombre';
+  const tipo = ({vanity:'Vanity / Baño',kitchen:'Cocina',closet:'Closet',living:'Sala / TV',office:'Oficina'})[v('p-type')]||v('p-type')||'—';
+  const w=v('m-w')||'—', h=v('m-h')||'—', d=v('m-d')||'—';
+  const mat={mdf:'MDF',mel:'Melamina',ply:'Triplay',mad:'Madera maciza',pvc:'PVC'}[v('d-mat')]||'—';
+  const budget = v('p-budget');
+  const hi = S.fmea.filter(f=>f.S*f.O*f.D>=100).length;
+  const med= S.fmea.filter(f=>{const r=f.S*f.O*f.D;return r>=50&&r<100;}).length;
+
+  document.getElementById('sum-out').innerHTML=`
+    <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-bottom:1rem">
+      <div class="mc"><div class="lbl">Proyecto</div><div class="val" style="font-size:12px;padding-top:2px">${name}</div></div>
+      <div class="mc"><div class="lbl">Tipo</div><div class="val" style="font-size:12px;padding-top:2px">${tipo}</div></div>
+      <div class="mc"><div class="lbl">Medidas (cm)</div><div class="val" style="font-size:12px;padding-top:2px">${w}×${h}×${d}</div></div>
+      <div class="mc"><div class="lbl">Material</div><div class="val" style="font-size:12px;padding-top:2px">${mat}</div></div>
+      <div class="mc"><div class="lbl">Requisitos capturados</div><div class="val">${S.reqs.length}</div></div>
+      <div class="mc"><div class="lbl">Modos de falla (DFMEA)</div><div class="val">${S.fmea.length}</div></div>
+      <div class="mc"><div class="lbl">Fallas alto riesgo</div><div class="val" style="color:var(--color-text-danger)">${hi}</div></div>
+      <div class="mc"><div class="lbl">Fallas riesgo medio</div><div class="val" style="color:var(--color-text-warning)">${med}</div></div>
+      <div class="mc"><div class="lbl">Pasos de proceso</div><div class="val">${S.process.length}</div></div>
+      ${budget?`<div class="mc"><div class="lbl">Presupuesto</div><div class="val" style="font-size:14px">$${parseInt(budget).toLocaleString()}</div></div>`:''}
+    </div>`;
+
+  const go = hi===0 && S.reqs.length>=3;
+  const gonogo = go
+    ? `<div class="suc-box" style="font-size:13px;font-weight:500">✅ GO — El proyecto tiene diseño viable y sin fallas de alto riesgo sin mitigar.<br><span style="font-weight:400">Mitiga las ${med} fallas de riesgo medio durante la construcción. Sigue el plan de control y el diagrama de proceso generados.</span></div>`
+    : hi>0
+      ? `<div class="warn-box" style="font-size:13px;font-weight:500">⚠ NO GO — Existen ${hi} modo(s) de falla con RPN ≥ 100.<br><span style="font-weight:400">Revisa las acciones preventivas del DFMEA y actualiza el diseño antes de iniciar la construcción.</span></div>`
+      : `<div class="warn-box" style="font-size:13px;font-weight:500">⚠ Revisión necesaria — Completa los requisitos del cliente (mínimo 3) antes de proceder.</div>`;
+  document.getElementById('gonogo-out').innerHTML = gonogo;
+}
+
+function exportTxt(){
+  const name = v('p-name')||'Mueble';
+  let txt = `REPORTE APQP — ${name}\nFecha: ${new Date().toLocaleDateString('es-MX')}\n\n`;
+  txt += `MEDIDAS: ${v('m-w')}×${v('m-h')}×${v('m-d')} cm\nMATERIAL: ${v('d-mat')?.toUpperCase()}\n\n`;
+  txt += `REQUISITOS (${S.reqs.length}):\n${S.reqs.map((r,i)=>`${i+1}. [${r.cat.toUpperCase()}] ${r.txt}`).join('\n')}\n\n`;
+  txt += `DFMEA (${S.fmea.length} modos):\n${S.fmea.map(f=>`- ${f.falla} | S:${f.S} O:${f.O} D:${f.D} RPN:${f.S*f.O*f.D} | ${f.accion}`).join('\n')}\n\n`;
+  txt += `PROCESO (${S.process.length} pasos):\n${S.process.map((s,i)=>`${i+1}. ${s.op} — ${s.t}`).join('\n')}\n`;
+  const b=new Blob([txt],{type:'text/plain'});
+  const a=document.createElement('a');a.href=URL.createObjectURL(b);a.download='APQP-'+name.replace(/\s+/g,'-')+'.txt';a.click();
+}
+
+// init
+renderReqs();
+</script>
